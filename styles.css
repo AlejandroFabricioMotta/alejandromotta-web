@@ -203,3 +203,7 @@ form textarea{min-height:140px;resize:vertical}
   .cargos>.cargo{grid-column:span 2}
   .cargos>.cargo:nth-child(-n+2){grid-column:span 3}
 }
+
+/* Empresa que presta el servicio de Mentoría en Gestión de Proyectos */
+.pm-empresa{display:inline-flex;flex-wrap:wrap;align-items:center;gap:10px 18px;background:#fff;color:var(--color-marino);border-radius:14px;padding:14px 22px;margin:4px 0 22px;text-decoration:none;font-size:.9rem;font-weight:600}
+.pm-cab .pm-empresa img{width:180px;max-width:100%;height:auto;border-radius:0}
