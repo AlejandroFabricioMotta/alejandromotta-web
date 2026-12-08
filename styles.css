@@ -196,3 +196,10 @@ form textarea{min-height:140px;resize:vertical}
 .libro-n{display:block;font-family:var(--font-titulo);font-weight:700;font-size:.78rem;letter-spacing:.08em;color:var(--color-turquesa);margin-bottom:2px}
 
 @media(min-width:900px){.logos-grupo+.logos-grupo{border-left:1px solid #dfe3e8;padding-left:44px}}
+
+/* Cargos en PC: 2 cajas en el primer renglón y 3 en el segundo */
+@media(min-width:901px){
+  .cargos{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .cargos>.cargo{grid-column:span 2}
+  .cargos>.cargo:nth-child(-n+2){grid-column:span 3}
+}
