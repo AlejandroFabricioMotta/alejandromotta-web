@@ -45,6 +45,7 @@
 .tc-tabla td{padding:8px 4px;border-bottom:1px solid #eef1f5;vertical-align:top}
 .tc-vacio{color:var(--color-texto-suave);font-style:italic;text-align:center;padding:18px 4px!important}
 .chip{display:inline-block;font-family:var(--font-titulo);font-size:.7rem;font-weight:600;padding:3px 10px;border-radius:999px}
+.e-base{background:#e6eaf0;color:var(--color-texto-suave)}.tc-tabla tr.base td:first-child{color:var(--color-texto-suave)}
 .e-pendiente{background:#fdf0ab}.e-curso{background:var(--color-turquesa)}.e-espera{background:#c09ee4}.e-hecha{background:#b5d6aa}
 .barra{height:8px;background:#e6eaf0;border-radius:999px;overflow:hidden;min-width:60px}
 .barra i{display:block;height:100%;background:var(--color-petroleo);border-radius:999px}
@@ -80,7 +81,7 @@
 </div></div>
 
 <div class="tc-cifras"><div class="wrap"><ul>
-<li><strong id="c-total">0</strong><span>tareas</span></li>
+<li><strong id="c-total">0</strong><span>tareas 2027</span></li>
 <li><strong id="c-avance">0%</strong><span>avance general</span></li>
 <li><strong id="c-pendiente">0</strong><span>pendientes</span></li>
 <li><strong id="c-curso">0</strong><span>en curso</span></li>
@@ -92,7 +93,7 @@
 <div class="tc-filtros" role="group" aria-label="Filtrar por proyecto" id="tc-filtros"></div>
 <div id="tc-proyectos"></div>
 <div class="tc-leyenda">Estados:
-<span class="chip e-pendiente">Pendiente</span><span class="chip e-curso">En curso</span><span class="chip e-espera">En espera</span><span class="chip e-hecha">Hecha</span></div>
+<span class="chip e-pendiente">Pendiente</span><span class="chip e-curso">En curso</span><span class="chip e-espera">En espera</span><span class="chip e-hecha">Hecha</span><span class="chip e-base">Base 2026</span> (ya hecho, no suma al avance 2027)</div>
 </div></section>
 </main>
 
@@ -110,10 +111,11 @@ const PROYECTOS=[
    Si no se indica estado: 0% = pendiente, 1-99% = en curso, 100% = hecha. */
 const API_URL="https://rgm-datos-api.alejandrofabriciomotta.workers.dev/tablero"; /* La completa el Agente de IT cuando D1 y el ingreso por correo estén listos */
 let TAREAS=[];
-const estadoDe=t=>t.estado||(+t.avance>=100?"hecha":+t.avance>0?"curso":"pendiente");
-const prom=l=>l.length?Math.round(l.reduce((a,t)=>a+(+t.avance||0),0)/l.length):0;
+const estadoDe=t=>t.base?"base":t.estado||(+t.avance>=100?"hecha":+t.avance>0?"curso":"pendiente");
+const vigentes=l=>l.filter(t=>!t.base);
+const prom=l=>{l=vigentes(l);return l.length?Math.round(l.reduce((a,t)=>a+(+t.avance||0),0)/l.length):0};
 const barra=v=>`<div class="barra" role="progressbar" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100"><i style="width:${v}%"></i></div>`;
-const ESTADOS={pendiente:"Pendiente",curso:"En curso",espera:"En espera",hecha:"Hecha"};
+const ESTADOS={pendiente:"Pendiente",curso:"En curso",espera:"En espera",hecha:"Hecha",base:"Base 2026"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function cuenta(lista){const c={pendiente:0,curso:0,espera:0,hecha:0};lista.forEach(t=>{const e=estadoDe(t);if(c[e]!==undefined)c[e]++});return c}
 function pintar(filtro){
@@ -121,10 +123,10 @@ function pintar(filtro){
  PROYECTOS.filter(p=>!filtro||p.id===filtro).forEach(p=>{
   const tp=TAREAS.filter(t=>t.sub.split(".")[0]===p.num);
   const sec=document.createElement("article");sec.className="tc-proyecto "+p.id;sec.id=p.id;
-  sec.innerHTML=`<header><span class="num">${p.num}</span><h2>${esc(p.nombre)}</h2><span class="cuenta">${tp.length} tareas · ${prom(tp)}%</span></header><div class="tc-subs"></div>`;
+  sec.innerHTML=`<header><span class="num">${p.num}</span><h2>${esc(p.nombre)}</h2><span class="cuenta">${vigentes(tp).length} tareas 2027 · ${prom(tp)}%</span></header><div class="tc-subs"></div>`;
   const grid=sec.querySelector(".tc-subs");
   p.subs.forEach(([cod,nom])=>{
-   const ts=TAREAS.filter(t=>t.sub===cod),c=cuenta(ts);
+   const ts=TAREAS.filter(t=>t.sub===cod).sort((a,b)=>(a.orden||0)-(b.orden||0)),c=cuenta(ts);
    const filas=ts.length?ts.map(t=>{const e=estadoDe(t),v=Math.max(0,Math.min(100,+t.avance||0));return `<tr class="${e}"><td>${esc(t.titulo)}</td><td class="pct"><span>${v}%</span>${barra(v)}</td><td><span class="chip e-${esc(e)}">${esc(ESTADOS[e]||e)}</span></td></tr>`}).join(""):`<tr><td colspan="3" class="tc-vacio">Sin tareas cargadas todavía</td></tr>`;
    const d=document.createElement("div");d.className="tc-sub";
    d.innerHTML=`<span class="codigo">${cod}</span><h3>${esc(nom)}</h3>
@@ -136,7 +138,7 @@ function pintar(filtro){
   cont.appendChild(sec);
  });
  const c=cuenta(TAREAS);
- document.getElementById("c-total").textContent=TAREAS.length;
+ document.getElementById("c-total").textContent=vigentes(TAREAS).length;
  for(const k in c)document.getElementById("c-"+k).textContent=c[k];
  document.getElementById("c-avance").textContent=prom(TAREAS)+"%";
 }
@@ -147,7 +149,7 @@ const f=document.getElementById("tc-filtros");
  f.appendChild(b);
 });
 pintar("");
-if(API_URL){fetch(API_URL,{credentials:"include"}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{TAREAS=d.tareas||[];if(d.actualizado)document.getElementById("tc-actualizado").textContent=d.actualizado;pintar("")}).catch(()=>{document.getElementById("tc-actualizado").textContent="inicie sesión para ver las tareas"})}
+if(API_URL){fetch(API_URL,{credentials:"include"}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{TAREAS=(d.tareas||[]).filter(t=>t.estado!=="archivada");if(d.actualizado)document.getElementById("tc-actualizado").textContent=d.actualizado;pintar("")}).catch(()=>{document.getElementById("tc-actualizado").textContent="inicie sesión para ver las tareas"})}
 </script>
 </body>
 </html>
