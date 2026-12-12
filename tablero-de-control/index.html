@@ -108,7 +108,7 @@ const PROYECTOS=[
 ];
 /* Cada tarea: {sub:"2.1", titulo, avance:0-100, fecha:"AAAA-MM-DD" (opcional), estado:"espera" (opcional)}.
    Si no se indica estado: 0% = pendiente, 1-99% = en curso, 100% = hecha. */
-const API_URL=""; /* La completa el Agente de IT cuando D1 y el ingreso por correo estén listos */
+const API_URL="https://rgm-datos-api.alejandrofabriciomotta.workers.dev/tablero"; /* La completa el Agente de IT cuando D1 y el ingreso por correo estén listos */
 let TAREAS=[];
 const estadoDe=t=>t.estado||(+t.avance>=100?"hecha":+t.avance>0?"curso":"pendiente");
 const prom=l=>l.length?Math.round(l.reduce((a,t)=>a+(+t.avance||0),0)/l.length):0;
