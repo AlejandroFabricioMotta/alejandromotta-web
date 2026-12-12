@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tablero de control | Alejandro Motta</title>
+<title>Tablero de control 2027 | Alejandro Motta</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -46,6 +46,13 @@
 .tc-vacio{color:var(--color-texto-suave);font-style:italic;text-align:center;padding:18px 4px!important}
 .chip{display:inline-block;font-family:var(--font-titulo);font-size:.7rem;font-weight:600;padding:3px 10px;border-radius:999px}
 .e-pendiente{background:#fdf0ab}.e-curso{background:var(--color-turquesa)}.e-espera{background:#c09ee4}.e-hecha{background:#b5d6aa}
+.barra{height:8px;background:#e6eaf0;border-radius:999px;overflow:hidden;min-width:60px}
+.barra i{display:block;height:100%;background:var(--color-petroleo);border-radius:999px}
+.tc-avance{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-family:var(--font-titulo);font-size:.8rem;font-weight:600;color:var(--color-petroleo)}
+.tc-avance .barra{flex:1}
+.tc-tabla td.pct{white-space:nowrap;width:110px}
+.tc-tabla td.pct span{display:block;font-family:var(--font-titulo);font-size:.75rem;font-weight:600;margin-bottom:3px}
+.tc-tabla tr.hecha td:first-child{color:var(--color-texto-suave)}
 .tc-leyenda{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.85rem;color:var(--color-texto-suave);margin-top:24px}
 @media(max-width:640px){.tc-cab{padding:28px 24px}.tc-fecha{text-align:left}.tc-proyecto>header{padding:18px 20px}}
 </style>
@@ -65,15 +72,16 @@
 <main id="inicio">
 <div class="tc-hero"><div class="wrap">
 <div class="tc-cab">
-<div><span class="etiqueta" style="color:var(--color-turquesa)">Uso personal</span>
+<div><span class="etiqueta" style="color:var(--color-turquesa)">Plan 2027 · Uso personal</span>
 <h1>Tablero de <span>control</span></h1>
-<p class="lema">Seguimiento de todas las tareas, por proyecto.</p></div>
+<p class="lema">Seguimiento de todas las tareas del plan 2027, por proyecto.</p></div>
 <div class="tc-fecha">Actualizado: <span id="tc-actualizado">sin datos todavía</span></div>
 </div>
 </div></div>
 
 <div class="tc-cifras"><div class="wrap"><ul>
 <li><strong id="c-total">0</strong><span>tareas</span></li>
+<li><strong id="c-avance">0%</strong><span>avance general</span></li>
 <li><strong id="c-pendiente">0</strong><span>pendientes</span></li>
 <li><strong id="c-curso">0</strong><span>en curso</span></li>
 <li><strong id="c-espera">0</strong><span>en espera</span></li>
@@ -88,7 +96,7 @@
 </div></section>
 </main>
 
-<footer class="pie"><div class="wrap">Alejandro Motta · Tablero de control · Página privada, no indexada</div></footer>
+<footer class="pie"><div class="wrap">Alejandro Motta · Tablero de control · Plan 2027 · Página privada, no indexada</div></footer>
 
 <script>
 /* Estructura de proyectos. Las tareas se cargarán más adelante desde la fuente de datos. */
@@ -98,25 +106,31 @@ const PROYECTOS=[
  {id:"p3",num:"3",nombre:"Red Global de Mentores",subs:[["3.1","RGM"],["3.2","ReGM"],["3.3","GMN"]]},
  {id:"p4",num:"4",nombre:"Holding Mentors",subs:[["4.1","Academia Global"],["4.2","RGM Plus"],["4.3","Editorial RGM"],["4.4","Encuentros RGM"],["4.5","Miembros Activos"],["4.6","Galería de Mentores Certificados"]]}
 ];
-/* Cada tarea: {sub:"1.1", titulo, responsable, fecha:"AAAA-MM-DD", estado:"pendiente|curso|espera|hecha", prioridad:"alta|media|baja"} */
+/* Cada tarea: {sub:"2.1", titulo, avance:0-100, fecha:"AAAA-MM-DD" (opcional), estado:"espera" (opcional)}.
+   Si no se indica estado: 0% = pendiente, 1-99% = en curso, 100% = hecha. */
+const API_URL=""; /* La completa el Agente de IT cuando D1 y el ingreso por correo estén listos */
 let TAREAS=[];
+const estadoDe=t=>t.estado||(+t.avance>=100?"hecha":+t.avance>0?"curso":"pendiente");
+const prom=l=>l.length?Math.round(l.reduce((a,t)=>a+(+t.avance||0),0)/l.length):0;
+const barra=v=>`<div class="barra" role="progressbar" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100"><i style="width:${v}%"></i></div>`;
 const ESTADOS={pendiente:"Pendiente",curso:"En curso",espera:"En espera",hecha:"Hecha"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function cuenta(lista){const c={pendiente:0,curso:0,espera:0,hecha:0};lista.forEach(t=>{if(c[t.estado]!==undefined)c[t.estado]++});return c}
+function cuenta(lista){const c={pendiente:0,curso:0,espera:0,hecha:0};lista.forEach(t=>{const e=estadoDe(t);if(c[e]!==undefined)c[e]++});return c}
 function pintar(filtro){
  const cont=document.getElementById("tc-proyectos");cont.innerHTML="";
  PROYECTOS.filter(p=>!filtro||p.id===filtro).forEach(p=>{
   const tp=TAREAS.filter(t=>t.sub.split(".")[0]===p.num);
   const sec=document.createElement("article");sec.className="tc-proyecto "+p.id;sec.id=p.id;
-  sec.innerHTML=`<header><span class="num">${p.num}</span><h2>${esc(p.nombre)}</h2><span class="cuenta">${tp.length} tareas</span></header><div class="tc-subs"></div>`;
+  sec.innerHTML=`<header><span class="num">${p.num}</span><h2>${esc(p.nombre)}</h2><span class="cuenta">${tp.length} tareas · ${prom(tp)}%</span></header><div class="tc-subs"></div>`;
   const grid=sec.querySelector(".tc-subs");
   p.subs.forEach(([cod,nom])=>{
    const ts=TAREAS.filter(t=>t.sub===cod),c=cuenta(ts);
-   const filas=ts.length?ts.map(t=>`<tr><td>${esc(t.titulo)}</td><td>${esc(t.responsable)}</td><td>${esc(t.fecha)}</td><td><span class="chip e-${esc(t.estado)}">${esc(ESTADOS[t.estado]||t.estado)}</span></td></tr>`).join(""):`<tr><td colspan="4" class="tc-vacio">Sin tareas cargadas todavía</td></tr>`;
+   const filas=ts.length?ts.map(t=>{const e=estadoDe(t),v=Math.max(0,Math.min(100,+t.avance||0));return `<tr class="${e}"><td>${esc(t.titulo)}</td><td class="pct"><span>${v}%</span>${barra(v)}</td><td><span class="chip e-${esc(e)}">${esc(ESTADOS[e]||e)}</span></td></tr>`}).join(""):`<tr><td colspan="3" class="tc-vacio">Sin tareas cargadas todavía</td></tr>`;
    const d=document.createElement("div");d.className="tc-sub";
    d.innerHTML=`<span class="codigo">${cod}</span><h3>${esc(nom)}</h3>
+   <div class="tc-avance"><span>${prom(ts)}%</span>${barra(prom(ts))}</div>
    <div class="tc-estados"><div><b>${c.pendiente}</b><small>Pend.</small></div><div><b>${c.curso}</b><small>En curso</small></div><div><b>${c.espera}</b><small>Espera</small></div><div><b>${c.hecha}</b><small>Hechas</small></div></div>
-   <table class="tc-tabla"><thead><tr><th>Tarea</th><th>Responsable</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>${filas}</tbody></table>`;
+   <table class="tc-tabla"><thead><tr><th>Tarea</th><th>Avance</th><th>Estado</th></tr></thead><tbody>${filas}</tbody></table>`;
    grid.appendChild(d);
   });
   cont.appendChild(sec);
@@ -124,6 +138,7 @@ function pintar(filtro){
  const c=cuenta(TAREAS);
  document.getElementById("c-total").textContent=TAREAS.length;
  for(const k in c)document.getElementById("c-"+k).textContent=c[k];
+ document.getElementById("c-avance").textContent=prom(TAREAS)+"%";
 }
 const f=document.getElementById("tc-filtros");
 [["", "Todos"],...PROYECTOS.map(p=>[p.id,p.num+". "+p.nombre])].forEach(([id,txt],i)=>{
@@ -132,6 +147,7 @@ const f=document.getElementById("tc-filtros");
  f.appendChild(b);
 });
 pintar("");
+if(API_URL){fetch(API_URL,{credentials:"include"}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{TAREAS=d.tareas||[];if(d.actualizado)document.getElementById("tc-actualizado").textContent=d.actualizado;pintar("")}).catch(()=>{document.getElementById("tc-actualizado").textContent="inicie sesión para ver las tareas"})}
 </script>
 </body>
 </html>
