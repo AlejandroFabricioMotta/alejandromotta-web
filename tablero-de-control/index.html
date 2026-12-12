@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablero de control | Alejandro Motta</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Poppins:wght@300;400&family=Questrial&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css?v=4">
+<style>
+/* Tablero de control: reutiliza la identidad de styles.css */
+.tc-hero{background:var(--color-petroleo);padding:28px 0}
+.tc-cab{background:var(--color-marino-oscuro);color:#fff;border-radius:16px;padding:40px 44px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px}
+.tc-cab h1{font-size:clamp(2rem,4.6vw,3.2rem);margin:0}
+.tc-cab h1 span{color:var(--color-turquesa)}
+.tc-cab .lema{font-family:"Poppins",sans-serif;font-weight:300;margin:.6em 0 0;color:#c4cad4}
+.tc-fecha{font-family:var(--font-titulo);font-size:.85rem;color:var(--color-arena);text-align:right}
+.tc-cifras{background:var(--color-marino);color:#fff;padding:26px 0}
+.tc-cifras ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;text-align:center}
+.tc-cifras strong{display:block;font-family:var(--font-titulo);font-size:2rem;color:var(--color-turquesa)}
+.tc-cifras span{font-size:.85rem;color:#c4cad4}
+.tc-filtros{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+.tc-filtros button{border:2px solid var(--color-petroleo);background:#fff;color:var(--color-petroleo);font-family:var(--font-titulo);font-weight:600;font-size:.82rem;padding:8px 16px;border-radius:999px;cursor:pointer}
+.tc-filtros button[aria-pressed="true"],.tc-filtros button:hover{background:var(--color-petroleo);color:#fff}
+.tc-proyecto{margin-top:40px}
+.tc-proyecto>header{display:flex;align-items:center;gap:16px;border-radius:var(--radio);padding:24px 30px;color:var(--color-marino)}
+.tc-proyecto>header .num{display:inline-flex;align-items:center;justify-content:center;flex:0 0 50px;height:50px;border:2px solid var(--color-marino);border-radius:50%;font-family:var(--font-titulo);font-weight:700}
+.tc-proyecto>header h2{font-size:clamp(1.3rem,2.6vw,1.8rem);margin:0}
+.tc-proyecto>header .cuenta{margin-left:auto;font-family:var(--font-titulo);font-size:.85rem;font-weight:600}
+.p1>header{background:var(--color-turquesa)}.p2>header{background:#b1b9ff}.p3>header{background:#b5d6aa}.p4>header{background:var(--color-arena)}
+.tc-subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:18px}
+.tc-sub{background:#fff;border:1px solid #e1e6ee;border-radius:20px;padding:24px;display:flex;flex-direction:column}
+.tc-sub h3{font-size:1rem;margin:0 0 .2em;color:var(--color-petroleo)}
+.tc-sub .codigo{font-family:var(--font-titulo);font-size:.75rem;letter-spacing:.12em;color:var(--color-texto-suave)}
+.tc-estados{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0;text-align:center}
+.tc-estados div{background:var(--color-fondo-claro);border-radius:10px;padding:8px 4px}
+.tc-estados b{display:block;font-family:var(--font-titulo);font-size:1.2rem;color:var(--color-marino)}
+.tc-estados small{font-size:.7rem;color:var(--color-texto-suave);text-transform:uppercase;letter-spacing:.05em}
+.tc-tabla{width:100%;border-collapse:collapse;font-size:.88rem}
+.tc-tabla th{font-family:var(--font-titulo);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--color-texto-suave);text-align:left;border-bottom:2px solid #e1e6ee;padding:6px 4px}
+.tc-tabla td{padding:8px 4px;border-bottom:1px solid #eef1f5;vertical-align:top}
+.tc-vacio{color:var(--color-texto-suave);font-style:italic;text-align:center;padding:18px 4px!important}
+.chip{display:inline-block;font-family:var(--font-titulo);font-size:.7rem;font-weight:600;padding:3px 10px;border-radius:999px}
+.e-pendiente{background:#fdf0ab}.e-curso{background:var(--color-turquesa)}.e-espera{background:#c09ee4}.e-hecha{background:#b5d6aa}
+.tc-leyenda{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.85rem;color:var(--color-texto-suave);margin-top:24px}
+@media(max-width:640px){.tc-cab{padding:28px 24px}.tc-fecha{text-align:left}.tc-proyecto>header{padding:18px 20px}}
+</style>
+</head>
+<body>
+
+<header class="topbar"><div class="wrap">
+<a class="brand" href="#inicio" aria-label="Tablero de control - Inicio"><img src="../img/logo-iso.webp" alt="Logo Alejandro Motta" width="111" height="67"><span>ALEJANDRO MOTTA</span></a>
+<nav class="nav" aria-label="Proyectos">
+<a href="#p1">Alejandro Motta</a>
+<a href="#p2">Dignum</a>
+<a href="#p3">Red Global de Mentores</a>
+<a href="#p4">Holding Mentors</a>
+</nav>
+</div></header>
+
+<main id="inicio">
+<div class="tc-hero"><div class="wrap">
+<div class="tc-cab">
+<div><span class="etiqueta" style="color:var(--color-turquesa)">Uso personal</span>
+<h1>Tablero de <span>control</span></h1>
+<p class="lema">Seguimiento de todas las tareas, por proyecto.</p></div>
+<div class="tc-fecha">Actualizado: <span id="tc-actualizado">sin datos todavía</span></div>
+</div>
+</div></div>
+
+<div class="tc-cifras"><div class="wrap"><ul>
+<li><strong id="c-total">0</strong><span>tareas</span></li>
+<li><strong id="c-pendiente">0</strong><span>pendientes</span></li>
+<li><strong id="c-curso">0</strong><span>en curso</span></li>
+<li><strong id="c-espera">0</strong><span>en espera</span></li>
+<li><strong id="c-hecha">0</strong><span>hechas</span></li>
+</ul></div></div>
+
+<section style="padding-top:40px"><div class="wrap">
+<div class="tc-filtros" role="group" aria-label="Filtrar por proyecto" id="tc-filtros"></div>
+<div id="tc-proyectos"></div>
+<div class="tc-leyenda">Estados:
+<span class="chip e-pendiente">Pendiente</span><span class="chip e-curso">En curso</span><span class="chip e-espera">En espera</span><span class="chip e-hecha">Hecha</span></div>
+</div></section>
+</main>
+
+<footer class="pie"><div class="wrap">Alejandro Motta · Tablero de control · Página privada, no indexada</div></footer>
+
+<script>
+/* Estructura de proyectos. Las tareas se cargarán más adelante desde la fuente de datos. */
+const PROYECTOS=[
+ {id:"p1",num:"1",nombre:"Alejandro Motta",subs:[["1.1","Escritura de libros"],["1.2","Camino del Mentor"]]},
+ {id:"p2",num:"2",nombre:"Dignum",subs:[["2.1","Desarrollo de la propuesta de valor"],["2.2","Venta de proyectos"]]},
+ {id:"p3",num:"3",nombre:"Red Global de Mentores",subs:[["3.1","RGM"],["3.2","ReGM"],["3.3","GMN"]]},
+ {id:"p4",num:"4",nombre:"Holding Mentors",subs:[["4.1","Academia Global"],["4.2","RGM Plus"],["4.3","Editorial RGM"],["4.4","Encuentros RGM"],["4.5","Miembros Activos"],["4.6","Galería de Mentores Certificados"]]}
+];
+/* Cada tarea: {sub:"1.1", titulo, responsable, fecha:"AAAA-MM-DD", estado:"pendiente|curso|espera|hecha", prioridad:"alta|media|baja"} */
+let TAREAS=[];
+const ESTADOS={pendiente:"Pendiente",curso:"En curso",espera:"En espera",hecha:"Hecha"};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function cuenta(lista){const c={pendiente:0,curso:0,espera:0,hecha:0};lista.forEach(t=>{if(c[t.estado]!==undefined)c[t.estado]++});return c}
+function pintar(filtro){
+ const cont=document.getElementById("tc-proyectos");cont.innerHTML="";
+ PROYECTOS.filter(p=>!filtro||p.id===filtro).forEach(p=>{
+  const tp=TAREAS.filter(t=>t.sub.split(".")[0]===p.num);
+  const sec=document.createElement("article");sec.className="tc-proyecto "+p.id;sec.id=p.id;
+  sec.innerHTML=`<header><span class="num">${p.num}</span><h2>${esc(p.nombre)}</h2><span class="cuenta">${tp.length} tareas</span></header><div class="tc-subs"></div>`;
+  const grid=sec.querySelector(".tc-subs");
+  p.subs.forEach(([cod,nom])=>{
+   const ts=TAREAS.filter(t=>t.sub===cod),c=cuenta(ts);
+   const filas=ts.length?ts.map(t=>`<tr><td>${esc(t.titulo)}</td><td>${esc(t.responsable)}</td><td>${esc(t.fecha)}</td><td><span class="chip e-${esc(t.estado)}">${esc(ESTADOS[t.estado]||t.estado)}</span></td></tr>`).join(""):`<tr><td colspan="4" class="tc-vacio">Sin tareas cargadas todavía</td></tr>`;
+   const d=document.createElement("div");d.className="tc-sub";
+   d.innerHTML=`<span class="codigo">${cod}</span><h3>${esc(nom)}</h3>
+   <div class="tc-estados"><div><b>${c.pendiente}</b><small>Pend.</small></div><div><b>${c.curso}</b><small>En curso</small></div><div><b>${c.espera}</b><small>Espera</small></div><div><b>${c.hecha}</b><small>Hechas</small></div></div>
+   <table class="tc-tabla"><thead><tr><th>Tarea</th><th>Responsable</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>${filas}</tbody></table>`;
+   grid.appendChild(d);
+  });
+  cont.appendChild(sec);
+ });
+ const c=cuenta(TAREAS);
+ document.getElementById("c-total").textContent=TAREAS.length;
+ for(const k in c)document.getElementById("c-"+k).textContent=c[k];
+}
+const f=document.getElementById("tc-filtros");
+[["", "Todos"],...PROYECTOS.map(p=>[p.id,p.num+". "+p.nombre])].forEach(([id,txt],i)=>{
+ const b=document.createElement("button");b.type="button";b.textContent=txt;b.setAttribute("aria-pressed",i===0?"true":"false");
+ b.onclick=()=>{f.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");pintar(id)};
+ f.appendChild(b);
+});
+pintar("");
+</script>
+</body>
+</html>
