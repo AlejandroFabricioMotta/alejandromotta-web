@@ -196,7 +196,12 @@ form textarea{min-height:140px;resize:vertical}
 }
 .libro-n{display:block;font-family:var(--font-titulo);font-weight:700;font-size:.78rem;letter-spacing:.08em;color:var(--color-turquesa);margin-bottom:2px}
 
-@media(min-width:900px){.logos-grupo+.logos-grupo{border-left:1px solid #dfe3e8;padding-left:44px}}
+@media(min-width:900px){.logos-grupo+.logos-grupo{border-left:1px solid #dfe3e8;padding-left:44px}
+.logos .wrap{gap:18px}.logos-bloque{display:flex;flex-direction:column;align-items:center;gap:8px}.logos-bloque .logos-grupo{border-left:0;padding-left:0}
+.logos-t{margin:0;font-family:var(--font-titulo);font-size:.7rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--color-texto-suave)}
+.logos img{height:26px}
+.logos-mas{width:100%;text-align:center}.logos-mas summary{cursor:pointer;font-family:var(--font-titulo);font-size:.8rem;color:var(--color-petroleo);font-weight:600;padding:6px 0}
+.logos-mas .logos-grupo{margin-top:14px;border-left:0;padding-left:0}.logos-mas img{height:16px}}
 
 /* Cargos en PC: 2 cajas en el primer renglón y 3 en el segundo */
 @media(min-width:901px){
@@ -208,3 +213,10 @@ form textarea{min-height:140px;resize:vertical}
 /* Empresa que presta el servicio de Mentoría en Gestión de Proyectos */
 .pm-empresa{display:inline-flex;flex-wrap:wrap;align-items:center;gap:10px 18px;background:#fff;color:var(--color-marino);border-radius:14px;padding:14px 22px;margin:4px 0 22px;text-decoration:none;font-size:.9rem;font-weight:600}
 .pm-cab .pm-empresa img{width:180px;max-width:100%;height:auto;border-radius:0}
+
+/* Mi mirada, Cómo trabajo, glosas */
+.tarjeta.tm1{background:#e8f6f8}.tarjeta.tm2{background:#f3f0e4}.tarjeta.tm3{background:#e9edf5}
+.pasos-ct{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;margin-top:34px}
+.paso-ct{border-top:3px solid var(--color-petroleo);padding-top:16px}.paso-ct h3{font-size:1rem;margin:.2em 0 .4em}
+.paso-ct .num{display:inline-flex;width:34px;height:34px;border:2px solid var(--color-petroleo);color:var(--color-petroleo);border-radius:50%;align-items:center;justify-content:center;font-family:var(--font-titulo);font-weight:700}
+.glosa{display:block;font-style:normal;font-size:.82em;opacity:.7;margin-top:2px}
